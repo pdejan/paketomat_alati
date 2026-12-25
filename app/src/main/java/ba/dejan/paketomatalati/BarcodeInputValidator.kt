@@ -17,10 +17,14 @@ fun generickiBarkodUnosValjan(unos: String): Boolean =
 
 fun obradiGenerickiBarkodUnos(
     trenutniUnos: String,
-    noviUnos: String
+    noviUnos: String,
+    prethodniNeispravanPokusaj: Boolean = false
 ): StanjeGenerickogUnosa =
     if (generickiBarkodUnosZaUredjivanjeValjan(noviUnos)) {
-        StanjeGenerickogUnosa(noviUnos, neispravanPokusaj = false)
+        StanjeGenerickogUnosa(
+            vrijednost = noviUnos,
+            neispravanPokusaj = prethodniNeispravanPokusaj && noviUnos == trenutniUnos
+        )
     } else {
         StanjeGenerickogUnosa(trenutniUnos, neispravanPokusaj = true)
     }

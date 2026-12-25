@@ -51,6 +51,28 @@ class BarcodeInputValidatorTest {
     }
 
     @Test
+    fun obradaGenerickogUnosa_imeEchoNeSakrivaPostojecuGresku() {
+        val nakonImeEha = obradiGenerickiBarkodUnos(
+            trenutniUnos = "ABC123",
+            noviUnos = "ABC123",
+            prethodniNeispravanPokusaj = true
+        )
+
+        assertEquals(
+            StanjeGenerickogUnosa("ABC123", neispravanPokusaj = true),
+            nakonImeEha
+        )
+        assertEquals(
+            StanjeGenerickogUnosa("ABC1234", neispravanPokusaj = false),
+            obradiGenerickiBarkodUnos(
+                trenutniUnos = nakonImeEha.vrijednost,
+                noviUnos = "ABC1234",
+                prethodniNeispravanPokusaj = nakonImeEha.neispravanPokusaj
+            )
+        )
+    }
+
+    @Test
     fun izborValidacije_zadrzavaS10KaoStrogiFinalniGate() {
         assertTrue(barkodUnosValjan("RR123456785BA", s10ValidacijaUkljucena = true))
         assertFalse(barkodUnosValjan("ABC123", s10ValidacijaUkljucena = true))

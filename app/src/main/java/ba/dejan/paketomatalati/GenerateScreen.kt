@@ -5,16 +5,22 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.view.WindowManager
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.compose.ui.text.font.FontWeight
@@ -30,7 +36,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import ba.dejan.paketomatalati.ui.theme.Background
@@ -38,15 +43,13 @@ import ba.dejan.paketomatalati.ui.theme.MainColor
 import ba.dejan.paketomatalati.ui.theme.SecondaryColor
 
 @Composable
-fun MainScreen(
-    radnikData: RadnikData,
+fun GenerateScreen(
+    uneseniTekst: String,
+    onUneseniTekstChange: (String) -> Unit,
     s10ValidacijaUkljucena: Boolean = true
 ) {
-    var uneseniTekst by remember { mutableStateOf("") }
     var neispravanGenerickiPokusaj by remember { mutableStateOf(false) }
-    var showLoginPopup by remember { mutableStateOf(false) }
     var showPackagePopup by remember { mutableStateOf(false) }
-    val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val unosJeValjanZaGenerisanje = barkodUnosValjan(
         uneseniTekst,
@@ -67,39 +70,40 @@ fun MainScreen(
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 8.dp)
-    ) {
-        Button(
-            onClick = {
-                val activity = context.findActivity() as? FragmentActivity
-                if (activity != null) {
-                    zatraziAutentifikaciju(activity) { showLoginPopup = true }
-                } else {
-                    showLoginPopup = true
-                }
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(60.dp)
-                .align(Alignment.TopCenter),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MainColor,
-                contentColor = SecondaryColor
-            ),
-            elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
-        ) {
-            Text("PRIJAVA NA PAKETOMAT", fontSize = 18.sp, fontWeight = FontWeight.Bold)
-        }
+    val visinaProzora = with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.height.toDp()
+    }
+    Column(modifier = Modifier.fillMaxSize()) {
+        // Visina je birana da polje i dugme stanu iznad tastature bez pomjeranja.
+        // Samo na niskim ekranima se ovaj dio skupi da bi dugme ostalo vidljivo.
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .align(Alignment.Center)
-                .offset(y = (-60).dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+                .weight(1f, fill = false)
+                .height(visinaProzora * 0.32f)
+                .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+                .background(MainColor)
         ) {
+            PaketomatIlustracija(
+                ikona = painterResource(id = R.drawable.icon_barcode),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            )
+            Text(
+                text = "Generiši barkod",
+                fontSize = 28.sp,
+                lineHeight = 34.sp,
+                fontWeight = FontWeight.Bold,
+                color = SecondaryColor,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 16.dp)
+                    .semantics { heading() }
+            )
+        }
+        Column(modifier = Modifier.padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 12.dp)) {
             val trenutnaTastatura = if (s10ValidacijaUkljucena) {
                 when {
                     uneseniTekst.length < 2 -> KeyboardType.Text
@@ -115,15 +119,16 @@ fun MainScreen(
                     if (s10ValidacijaUkljucena) {
                         val normalizovanUnos = normalizujS10Unos(noviUnos)
                         if (normalizovanUnos.length <= 13) {
-                            uneseniTekst = normalizovanUnos
+                            onUneseniTekstChange(normalizovanUnos)
                         }
                         neispravanGenerickiPokusaj = false
                     } else {
                         val stanjeUnosa = obradiGenerickiBarkodUnos(
                             trenutniUnos = uneseniTekst,
-                            noviUnos = noviUnos
+                            noviUnos = noviUnos,
+                            prethodniNeispravanPokusaj = neispravanGenerickiPokusaj
                         )
-                        uneseniTekst = stanjeUnosa.vrijednost
+                        onUneseniTekstChange(stanjeUnosa.vrijednost)
                         neispravanGenerickiPokusaj = stanjeUnosa.neispravanPokusaj
                     }
                 },
@@ -177,6 +182,7 @@ fun MainScreen(
                     null
                 },
                 isError = unosImaGresku,
+                shape = RoundedCornerShape(16.dp),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(85.dp),
@@ -219,24 +225,16 @@ fun MainScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(60.dp),
+                shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = SecondaryColor,
-                    contentColor = Background
+                    contentColor = MainColor
                 ),
                 elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
             ) {
                 Text("GENERIŠI BARKOD", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         }
-    }
-    if (showLoginPopup) {
-        BarcodeDialog(
-            textZaKodiranje = radnikData.barCodeSifra,
-            dodatniTekst = "Šifra: ${radnikData.sifraRadnika}",
-            isQrCode = true,
-            secure = true,
-            onDismiss = { showLoginPopup = false }
-        )
     }
     if (showPackagePopup) {
         BarcodeDialog(
@@ -330,6 +328,7 @@ fun BarcodeDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(65.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MainColor,
                         contentColor = SecondaryColor

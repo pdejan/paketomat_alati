@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -21,6 +22,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ba.dejan.paketomatalati.ui.theme.Background
@@ -192,19 +194,16 @@ fun LoginScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top
     ) {
-        Spacer(modifier = Modifier.height(38.dp))
-        Icon(
-            painter = painterResource(id = R.drawable.icon_view_in_ar),
-            contentDescription = null,
-            modifier = Modifier.size(100.dp),
-            tint = MainColor
-        )
+        Spacer(modifier = Modifier.height(8.dp))
+        LogoSanduce()
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = "PAKETOMAT ALATI",
             fontSize = 32.sp,
+            lineHeight = 38.sp,
             fontWeight = FontWeight.Bold,
             color = SecondaryColor,
+            textAlign = TextAlign.Center,
             modifier = Modifier.padding(bottom = 28.dp)
         )
         val fieldColors = OutlinedTextFieldDefaults.colors(
@@ -228,6 +227,7 @@ fun LoginScreen(
             },
             label = { Text("Ime i prezime") },
             singleLine = true,
+            shape = RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
             colors = fieldColors
         )
@@ -237,6 +237,7 @@ fun LoginScreen(
             label = { Text("QR šifra paketomata") },
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
             singleLine = true,
+            shape = RoundedCornerShape(16.dp),
             colors = fieldColors,
             trailingIcon = {
                 Row(
@@ -292,13 +293,14 @@ fun LoginScreen(
                     }
                 }
             },
-            label = { Text("Šifra") },
+            label = { Text("Pin kod") },
             visualTransformation = VisualTransformation.None,
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("pin_field"),
             singleLine = true,
             isError = pinImaGresku,
+            shape = RoundedCornerShape(16.dp),
             colors = fieldColors,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number
@@ -357,6 +359,7 @@ fun LoginScreen(
                 .fillMaxWidth()
                 .height(55.dp),
             enabled = !cuvanjeUToku,
+            shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MainColor,
                 contentColor = SecondaryColor
